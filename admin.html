@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel • Sejarah 5 Rasul Ulul Azmi</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#F4F6FB;--card:#FFFFFF;--dark:#1E293B;--primary:#4F46E5;
+    --orange:#FF8A3D;--green:#10B981;--red:#EF4444;--border:#CBD5E1;
+  }
+  body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--dark);padding-bottom:60px}
+  h1,h2,h3{font-family:'Fredoka',sans-serif}
+
+  /* LOGIN SCREEN */
+  .login-wrap{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:linear-gradient(135deg,#FFD93D 0%,#FF8A3D 100%);
+  }
+  .login-card{
+    background:#fff;border:3px solid var(--dark);border-radius:24px;
+    max-width:420px;width:100%;padding:32px;box-shadow:8px 8px 0 var(--dark);
+  }
+  .login-card h1{font-size:1.8rem;margin-bottom:6px}
+  .login-card p{font-size:13.5px;opacity:.75;margin-bottom:20px;font-weight:700}
+
+  /* TOPBAR ADMIN */
+  .topbar{
+    background:var(--dark);color:#fff;padding:14px 24px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+    position:sticky;top:0;z-index:100;
+  }
+  .topbar-actions{display:flex;gap:10px;align-items:center}
+  .btn{
+    padding:9px 16px;border-radius:12px;border:2px solid var(--dark);
+    font-weight:800;font-family:'Nunito';font-size:13.5px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;text-decoration:none;transition:.15s;
+  }
+  .btn:hover{opacity:.92;transform:translateY(-1px)}
+  .btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .btn-green{background:var(--green);color:#fff;border-color:var(--green)}
+  .btn-red{background:var(--red);color:#fff;border-color:var(--red)}
+  .btn-light{background:#fff;color:var(--dark)}
+
+  .container{max-width:1150px;margin:24px auto;padding:0 16px}
+
+  /* TABS NAVIGATION */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .tab-btn{
+    padding:10px 18px;border-radius:14px;border:2.5px solid var(--dark);
+    background:#fff;font-weight:900;font-family:'Nunito';cursor:pointer;font-size:14px;
+  }
+  .tab-btn.active{background:#FFD93D;box-shadow:3px 3px 0 var(--dark)}
+
+  .panel{display:none;background:#fff;border:3px solid var(--dark);border-radius:24px;padding:24px;box-shadow:6px 6px 0 var(--dark)}
+  .panel.active{display:block}
+  .panel-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid #E2E8F0}
+
+  /* FORM CONTROLS */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.form-grid{grid-template-columns:1fr}}
+  .form-group{margin-bottom:14px}
+  .form-group label{display:block;font-weight:800;font-size:13px;margin-bottom:5px}
+  .form-group input,.form-group textarea,.form-group select{
+    width:100%;padding:10px 12px;border:2px solid var(--border);border-radius:12px;
+    font-family:'Nunito';font-size:14px;font-weight:600;
+  }
+  .form-group input:focus,.form-group textarea:focus{outline:none;border-color:var(--primary)}
+  textarea{min-height:85px;resize:vertical}
+
+  /* TABLE & ITEM CARDS */
+  .item-list{display:grid;gap:12px;margin-top:14px}
+  .item-row{
+    border:2px solid #E2E8F0;border-radius:16px;padding:14px 16px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+    background:#F8FAFC;
+  }
+  .item-row h4{font-size:16px}
+  .item-row p{font-size:13px;opacity:.8;margin-top:2px}
+  .row-actions{display:flex;gap:8px}
+
+  .logo-preview{
+    width:68px;height:68px;border-radius:16px;object-fit:cover;
+    border:2px solid var(--dark);margin-top:8px;background:#f1f5f9;
+  }
+  .status-msg{
+    padding:12px 16px;border-radius:12px;font-weight:800;font-size:13.5px;
+    margin-bottom:16px;display:none;
+  }
+  .status-ok{background:#D1FAE5;color:#065F46;border:2px solid #10B981}
+  .status-err{background:#FEE2E2;color:#991B1B;border:2px solid #EF4444}
+</style>
+</head>
+<body>
+
+<!-- HALAMAN LOGIN ADMIN -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <h1>🔐 Admin Sejarah Islam</h1>
+    <p>Masuk untuk mengelola teks, kelompok, dosen pengampu, logo, materi 5 Rasul, kuis, dan hadiah.</p>
+    <div id="loginError" class="status-msg status-err"></div>
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Email Owner / Admin</label>
+        <input type="email" id="loginEmail" value="owner@sejarahislam.id" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Masukkan password Supabase Auth" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:15px">🚀 Masuk ke Dashboard</button>
+    </form>
+    <div style="margin-top:16px;text-align:center">
+      <a href="index.html" style="font-size:13px;font-weight:800;color:var(--dark)">← Kembali ke Halaman Utama</a>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD UTAMA ADMIN -->
+<div id="adminView" style="display:none">
+  <div class="topbar">
+    <div>
+      <h2 style="font-size:1.35rem">⚙️ Panel Pengelola Konten • Ulul Azmi</h2>
+      <small id="adminEmailLabel" style="opacity:.8">owner@sejarahislam.id</small>
+    </div>
+    <div class="topbar-actions">
+      <a href="index.html" target="_blank" class="btn btn-light">🌐 Lihat Website</a>
+      <button onclick="handleLogout()" class="btn btn-red">Keluar</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="globalAlert" class="status-msg"></div>
+
+    <!-- MENU TAB -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tabSettings', this)">🏫 Identitas, Logo & Teks Web</button>
+      <button class="tab-btn" onclick="switchTab('tabMembers', this)">👥 Anggota Kelompok</button>
+      <button class="tab-btn" onclick="switchTab('tabProphets', this)">🕌 Materi 5 Rasul & Audio</button>
+      <button class="tab-btn" onclick="switchTab('tabTimeline', this)">🕰️ Garis Waktu Peradaban</button>
+      <button class="tab-btn" onclick="switchTab('tabQuiz', this)">🎮 Soal Kuis</button>
+      <button class="tab-btn" onclick="switchTab('tabRewards', this)">🎁 Hadiah Random</button>
+    </div>
+
+    <!-- TAB 1: PENGATURAN UMUM, LOGO, KELOMPOK, DOSEN, TEKS -->
+    <div id="tabSettings" class="panel active">
+      <div class="panel-header">
+        <h3>🏫 Pengaturan Identitas Akademik, Logo & Teks Halaman</h3>
+        <button class="btn btn-green" onclick="saveSiteSettings()">💾 Simpan Semua Perubahan</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nama Kelompok</label>
+          <input type="text" id="setGroupName" placeholder="Contoh: Kelompok 1 - Sejarah Peradaban Islam">
+        </div>
+        <div class="form-group">
+          <label>Dosen Pengampu</label>
+          <input type="text" id="setLecturerName" placeholder="Contoh: Dr. H. Ahmad Fauzi, M.Ag.">
+        </div>
+        <div class="form-group">
+          <label>Badge Atas Hero</label>
+          <input type="text" id="setSiteBadge">
+        </div>
+        <div class="form-group">
+          <label>Judul Utama (Hero Title)</label>
+          <input type="text" id="setHeroTitle">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Subjudul / Deskripsi Hero</label>
+        <textarea id="setHeroSubtitle"></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>URL Logo atau Upload Gambar Logo</label>
+          <input type="text" id="setLogoUrl" placeholder="Tempel URL gambar atau pilih file di bawah..." oninput="previewLogo(this.value)">
+          <input type="file" accept="image/*" style="margin-top:8px" onchange="handleLogoFileUpload(event)">
+          <img id="logoPreviewImg" class="logo-preview" src="" alt="Preview Logo" style="display:none">
+        </div>
+        <div class="form-group">
+          <label>Teks Footer Bawah</label>
+          <textarea id="setFooterText"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Pesan Penutup (Untuk Anak-Anak)</label>
+          <input type="text" id="setMsgKids">
+        </div>
+        <div class="form-group">
+          <label>Pesan Penutup (Untuk Orang Dewasa)</label>
+          <input type="text" id="setMsgAdults">
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ANGGOTA KELOMPOK -->
+    <div id="tabMembers" class="panel">
+      <div class="panel-header">
+        <h3>👥 Kelola Daftar Anggota Kelompok</h3>
+      </div>
+      <div class="form-grid" style="background:#F8FAFC;padding:16px;border-radius:16px;border:2px solid #E2E8F0">
+        <input type="hidden" id="memberEditId">
+        <div class="form-group" style="margin:0">
+          <label>Nama Lengkap Anggota</label>
+          <input type="text" id="memberName" placeholder="Nama Mahasiswa">
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>NIM (Nomor Induk Mahasiswa)</label>
+          <input type="text" id="memberNim" placeholder="Contoh: 2026101001">
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Peran / Tugas</label>
+          <input type="text" id="memberRole" placeholder="Contoh: Ketua / Materi / Developer">
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <button class="btn btn-primary" onclick="saveMember()">➕ Simpan Anggota</button>
+          <button class="btn btn-light" onclick="resetMemberForm()">Batal</button>
+        </div>
+      </div>
+      <div class="item-list" id="adminMembersList"></div>
+    </div>
+
+    <!-- TAB 3: MATERI 5 RASUL & AUDIO -->
+    <div id="tabProphets" class="panel">
+      <div class="panel-header">
+        <h3>🕌 Kelola Materi Rasul Ulul Azmi & Naskah Audio</h3>
+        <button class="btn btn-primary" onclick="openNewProphetForm()">➕ Tambah Tokoh / Rasul Baru</button>
+      </div>
+
+      <div id="prophetEditorBox" style="display:none;background:#F8FAFC;padding:20px;border-radius:20px;border:2.5px solid var(--dark);margin-bottom:20px">
+        <h4 id="prophetFormTitle" style="margin-bottom:14px;font-size:1.2rem">Edit Materi Rasul</h4>
+        <input type="hidden" id="pEditId">
+        <div class="form-grid">
+          <div class="form-group"><label>Slug Unik (huruf kecil tanpa spasi)</label><input type="text" id="pSlug" placeholder="misal: nuh"></div>
+          <div class="form-group"><label>Nama Rasul / Tokoh</label><input type="text" id="pName" placeholder="Nabi Nuh AS"></div>
+          <div class="form-group"><label>Emoji Ikon</label><input type="text" id="pEmoji" placeholder="🚢"></div>
+          <div class="form-group"><label>Teks Badge Kartu</label><input type="text" id="pBadge" placeholder="SANG PEMBANGUN KAPAL"></div>
+          <div class="form-group"><label>Tag Era / Zaman</label><input type="text" id="pTag" placeholder="ULUL AZMI 1 • SEKITAR 3900 SM"></div>
+          <div class="form-group"><label>Subjudul Detail</label><input type="text" id="pSub" placeholder="950 Tahun Berdakwah"></div>
+          <div class="form-group"><label>Warna Tema (Hex)</label><input type="color" id="pColor" value="#4D96FF" style="height:44px"></div>
+          <div class="form-group"><label>Urutan Tampil</label><input type="number" id="pSort" value="1"></div>
+        </div>
+        <div class="form-group"><label>Deskripsi Singkat di Kartu</label><input type="text" id="pShortDesc"></div>
+        <div class="form-group"><label>🧒 Cerita Versi Mudah (Untuk Anak & Keluarga)</label><textarea id="pStoryKids"></textarea></div>
+        <div class="form-group"><label>📚 Materi Lengkap & Konteks Sejarah (Untuk Remaja & Dewasa)</label><textarea id="pStoryFull" style="min-height:120px"></textarea></div>
+        <div class="form-group"><label>🎧 Naskah Cerita Audio (Dibacakan oleh Pemutar Suara)</label><textarea id="pAudioScript"></textarea></div>
+        <div class="form-grid">
+          <div class="form-group"><label>💡 Kenapa Disebut Ulul Azmi?</label><textarea id="pWhy"></textarea></div>
+          <div class="form-group"><label>🌍 Warisan Peradaban</label><textarea id="pCiv"></textarea></div>
+          <div class="form-group"><label>Kutipan Ayat / Doa</label><textarea id="pQuoteText"></textarea></div>
+          <div class="form-group"><label>Sumber Kutipan (Misal: QS. Nuh: 28)</label><input type="text" id="pQuoteSource"></div>
+        </div>
+        <div class="form-group"><label>🧠 Hikmah & Refleksi Dewasa</label><textarea id="pAdultLesson"></textarea></div>
+        <div class="form-group">
+          <label>📜 Timeline Tahapan Kisah (Format JSON: [{"t":"Judul","d":"Deskripsi"}])</label>
+          <textarea id="pTimelineJson" style="font-family:monospace;font-size:12.5px"></textarea>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-green" onclick="saveProphet()">💾 Simpan Materi Rasul</button>
+          <button class="btn btn-light" onclick="closeProphetForm()">Tutup Form</button>
+        </div>
+      </div>
+
+      <div class="item-list" id="adminProphetsList"></div>
+    </div>
+
+    <!-- TAB 4: GARIS WAKTU PERADABAN -->
+    <div id="tabTimeline" class="panel">
+      <div class="panel-header">
+        <h3>🕰️ Kelola Garis Waktu Peradaban</h3>
+      </div>
+      <div class="form-grid" style="background:#F8FAFC;padding:16px;border-radius:16px;border:2px solid #E2E8F0">
+        <input type="hidden" id="tlEditId">
+        <div class="form-group" style="margin:0"><label>Label Era / Nabi</label><input type="text" id="tlEra" placeholder="Contoh: Nabi NUH AS"></div>
+        <div class="form-group" style="margin:0"><label>Judul Peristiwa</label><input type="text" id="tlTitle" placeholder="Banjir Besar & Restart Peradaban"></div>
+        <div class="form-group" style="margin:0"><label>Deskripsi Peradaban</label><input type="text" id="tlDesc" placeholder="Penjelasan singkat..."></div>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <input type="number" id="tlSort" value="1" style="width:70px;padding:10px;border-radius:12px;border:2px solid #CBD5E1" title="Urutan">
+          <button class="btn btn-primary" onclick="saveTimelineRow()">💾 Simpan</button>
+          <button class="btn btn-light" onclick="resetTimelineForm()">Batal</button>
+        </div>
+      </div>
+      <div class="item-list" id="adminTimelineList"></div>
+    </div>
+
+    <!-- TAB 5: SOAL KUIS -->
+    <div id="tabQuiz" class="panel">
+      <div class="panel-header">
+        <h3>🎮 Kelola Soal Kuis & Poin</h3>
+      </div>
+      <div style="background:#F8FAFC;padding:16px;border-radius:16px;border:2px solid #E2E8F0">
+        <input type="hidden" id="qEditId">
+        <div class="form-group"><label>Pertanyaan Kuis</label><input type="text" id="qQuestion" placeholder="Tulis pertanyaan kuis..."></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Pilihan A (Index 0)</label><input type="text" id="qOpt0"></div>
+          <div class="form-group"><label>Pilihan B (Index 1)</label><input type="text" id="qOpt1"></div>
+          <div class="form-group"><label>Pilihan C (Index 2)</label><input type="text" id="qOpt2"></div>
+          <div class="form-group"><label>Pilihan D (Index 3)</label><input type="text" id="qOpt3"></div>
+          <div class="form-group">
+            <label>Jawaban Benar</label>
+            <select id="qCorrect">
+              <option value="0">Pilihan A</option>
+              <option value="1">Pilihan B</option>
+              <option value="2">Pilihan C</option>
+              <option value="3">Pilihan D</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Hadiah Poin Jika Benar</label><input type="number" id="qPoints" value="30"></div>
+        </div>
+        <div class="form-group"><label>Penjelasan Jawaban (Muncul setelah menjawab)</label><input type="text" id="qExplain" placeholder="Penjelasan singkat edukatif..."></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="saveQuizQuestion()">💾 Simpan Soal Kuis</button>
+          <button class="btn btn-light" onclick="resetQuizForm()">Batal</button>
+        </div>
+      </div>
+      <div class="item-list" id="adminQuizList"></div>
+    </div>
+
+    <!-- TAB 6: KATALOG HADIAH RANDOM -->
+    <div id="tabRewards" class="panel">
+      <div class="panel-header">
+        <h3>🎁 Kelola Katalog Hadiah Random (Peti Harta Karun)</h3>
+      </div>
+      <div class="form-grid" style="background:#F8FAFC;padding:16px;border-radius:16px;border:2px solid #E2E8F0">
+        <input type="hidden" id="rewEditId">
+        <div class="form-group" style="margin:0"><label>Emoji / Ikon Hadiah</label><input type="text" id="rewIcon" placeholder="👑"></div>
+        <div class="form-group" style="margin:0"><label>Nama Hadiah / Artifak</label><input type="text" id="rewName" placeholder="Mahkota Sang Penjaga Peradaban"></div>
+        <div class="form-group" style="margin:0">
+          <label>Tingkat Kelangkaan (Rarity)</label>
+          <select id="rewRarity">
+            <option value="Common">Common (Umum)</option>
+            <option value="Rare">Rare (Langka)</option>
+            <option value="Epic">Epic (Sangat Langka)</option>
+            <option value="Legendary">Legendary (Legendaris)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0"><label>Bonus Poin Cashback Duplikat</label><input type="number" id="rewBonus" value="20"></div>
+        <div class="form-group" style="grid-column:1/-1;margin:0"><label>Deskripsi Hadiah</label><input type="text" id="rewDesc" placeholder="Penjelasan makna hadiah..."></div>
+        <div style="grid-column:1/-1;display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="saveRewardItem()">💾 Simpan Hadiah</button>
+          <button class="btn btn-light" onclick="resetRewardForm()">Batal</button>
+        </div>
+      </div>
+      <div class="item-list" id="adminRewardsList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://pdfrdyvmcdowxwhsztte.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_gwAZJURRTjeibxwA0a8oqA_5At5sv1f';
+const OWNER_UID = 'c7b674f1-397c-49cf-9254-149ba02105fd';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let cacheMembers = [];
+let cacheProphets = [];
+let cacheTimeline = [];
+let cacheQuiz = [];
+let cacheRewards = [];
+
+function notify(msg, isErr = false) {
+  const el = document.getElementById('globalAlert');
+  el.textContent = msg;
+  el.className = 'status-msg ' + (isErr ? 'status-err' : 'status-ok');
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+// ==============================================================================
+// AUTHENTICATION (LOGIN & SESSION CHECK)
+// ==============================================================================
+async function checkAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && session.user) {
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('adminView').style.display = 'block';
+    document.getElementById('adminEmailLabel').textContent = `${session.user.email} (UID: ${session.user.id})`;
+    loadAdminData();
+  } else {
+    document.getElementById('loginView').style.display = 'flex';
+    document.getElementById('adminView').style.display = 'none';
+  }
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errBox = document.getElementById('loginError');
+  errBox.style.display = 'none';
+
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    errBox.textContent = 'Login gagal: ' + error.message;
+    errBox.style.display = 'block';
+    return;
+  }
+  checkAuth();
+}
+
+async function handleLogout() {
+  await sb.auth.signOut();
+  checkAuth();
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ==============================================================================
+// LOAD ALL ADMIN DATA
+// ==============================================================================
+async function loadAdminData() {
+  const [resSet, resMem, resProp, resTl, resQuiz, resRew] = await Promise.all([
+    sb.from('site_settings').select('*').eq('id', 1).maybeSingle(),
+    sb.from('group_members').select('*').order('sort_order', {ascending: true}),
+    sb.from('prophets').select('*').order('sort_order', {ascending: true}),
+    sb.from('civilization_timeline').select('*').order('sort_order', {ascending: true}),
+    sb.from('quiz_questions').select('*').order('sort_order', {ascending: true}),
+    sb.from('rewards_catalog').select('*').order('bonus_points', {ascending: true})
+  ]);
+
+  if (resSet.data) {
+    const s = resSet.data;
+    document.getElementById('setGroupName').value = s.group_name || '';
+    document.getElementById('setLecturerName').value = s.lecturer_name || '';
+    document.getElementById('setSiteBadge').value = s.site_badge || '';
+    document.getElementById('setHeroTitle').value = s.hero_title || '';
+    document.getElementById('setHeroSubtitle').value = s.hero_subtitle || '';
+    document.getElementById('setLogoUrl').value = s.logo_url || '';
+    document.getElementById('setFooterText').value = s.footer_text || '';
+    document.getElementById('setMsgKids').value = s.adult_message_kids || '';
+    document.getElementById('setMsgAdults').value = s.adult_message_adults || '';
+    previewLogo(s.logo_url);
+  }
+
+  cacheMembers = resMem.data || [];
+  renderAdminMembers();
+
+  cacheProphets = resProp.data || [];
+  renderAdminProphets();
+
+  cacheTimeline = resTl.data || [];
+  renderAdminTimeline();
+
+  cacheQuiz = resQuiz.data || [];
+  renderAdminQuiz();
+
+  cacheRewards = resRew.data || [];
+  renderAdminRewards();
+}
+
+// ==============================================================================
+// 1. SITE SETTINGS & LOGO
+// ==============================================================================
+function previewLogo(url) {
+  const img = document.getElementById('logoPreviewImg');
+  if (url && url.trim() !== '') {
+    img.src = url;
+    img.style.display = 'block';
+  } else {
+    img.style.display = 'none';
+  }
+}
+
+function handleLogoFileUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const dataUrl = evt.target.result;
+    document.getElementById('setLogoUrl').value = dataUrl;
+    previewLogo(dataUrl);
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveSiteSettings() {
+  const payload = {
+    id: 1,
+    group_name: document.getElementById('setGroupName').value,
+    lecturer_name: document.getElementById('setLecturerName').value,
+    site_badge: document.getElementById('setSiteBadge').value,
+    hero_title: document.getElementById('setHeroTitle').value,
+    hero_subtitle: document.getElementById('setHeroSubtitle').value,
+    logo_url: document.getElementById('setLogoUrl').value,
+    footer_text: document.getElementById('setFooterText').value,
+    adult_message_kids: document.getElementById('setMsgKids').value,
+    adult_message_adults: document.getElementById('setMsgAdults').value,
+    updated_at: new Date().toISOString()
+  };
+  const { error } = await sb.from('site_settings').upsert(payload);
+  if (error) return notify('Gagal menyimpan pengaturan: ' + error.message, true);
+  notify('✅ Pengaturan identitas kelompok, dosen, logo & teks berhasil disimpan!');
+}
+
+// ==============================================================================
+// 2. ANGGOTA KELOMPOK CRUD
+// ==============================================================================
+function renderAdminMembers() {
+  const list = document.getElementById('adminMembersList');
+  list.innerHTML = cacheMembers.map((m, idx) => `
+    <div class="item-row">
+      <div>
+        <h4>👤 ${m.name}</h4>
+        <p>NIM: <strong>${m.nim}</strong> • Peran: ${m.role || 'Anggota'}</p>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-light" onclick="editMember(${idx})">✏️ Edit</button>
+        <button class="btn btn-red" onclick="deleteMember('${m.id}')">🗑️ Hapus</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function editMember(idx) {
+  const m = cacheMembers[idx];
+  document.getElementById('memberEditId').value = m.id;
+  document.getElementById('memberName').value = m.name;
+  document.getElementById('memberNim').value = m.nim;
+  document.getElementById('memberRole').value = m.role || '';
+}
+
+function resetMemberForm() {
+  document.getElementById('memberEditId').value = '';
+  document.getElementById('memberName').value = '';
+  document.getElementById('memberNim').value = '';
+  document.getElementById('memberRole').value = '';
+}
+
+async function saveMember() {
+  const id = document.getElementById('memberEditId').value;
+  const payload = {
+    name: document.getElementById('memberName').value.trim(),
+    nim: document.getElementById('memberNim').value.trim(),
+    role: document.getElementById('memberRole').value.trim() || 'Anggota'
+  };
+  if (!payload.name || !payload.nim) return notify('Nama dan NIM wajib diisi!', true);
+
+  let res;
+  if (id) res = await sb.from('group_members').update(payload).eq('id', id);
+  else res = await sb.from('group_members').insert(payload);
+
+  if (res.error) return notify('Error: ' + res.error.message, true);
+  resetMemberForm();
+  notify('✅ Data anggota kelompok tersimpan!');
+  loadAdminData();
+}
+
+async function deleteMember(id) {
+  if (!confirm('Hapus anggota ini?')) return;
+  const { error } = await sb.from('group_members').delete().eq('id', id);
+  if (error) return notify('Gagal menghapus: ' + error.message, true);
+  notify('🗑️ Anggota dihapus.');
+  loadAdminData();
+}
+
+// ==============================================================================
+// 3. MATERI 5 RASUL CRUD
+// ==============================================================================
+function renderAdminProphets() {
+  const list = document.getElementById('adminProphetsList');
+  list.innerHTML = cacheProphets.map((p, idx) => `
+    <div class="item-row" style="border-left:6px solid ${p.theme_color}">
+      <div>
+        <h4>${p.emoji} ${p.name} <small style="opacity:.7">(${p.badge_text})</small></h4>
+        <p>${p.short_desc}</p>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-light" onclick="editProphet(${idx})">✏️ Edit Materi & Audio</button>
+        <button class="btn btn-red" onclick="deleteProphet('${p.id}')">🗑️ Hapus</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openNewProphetForm() {
+  document.getElementById('prophetFormTitle').textContent = '➕ Tambah Tokoh / Rasul Baru';
+  document.getElementById('pEditId').value = '';
+  document.getElementById('pSlug').value = '';
+  document.getElementById('pName').value = '';
+  document.getElementById('pEmoji').value = '🌙';
+  document.getElementById('pBadge').value = '';
+  document.getElementById('pTag').value = '';
+  document.getElementById('pSub').value = '';
+  document.getElementById('pColor').value = '#4D96FF';
+  document.getElementById('pSort').value = cacheProphets.length + 1;
+  document.getElementById('pShortDesc').value = '';
+  document.getElementById('pStoryKids').value = '';
+  document.getElementById('pStoryFull').value = '';
+  document.getElementById('pAudioScript').value = '';
+  document.getElementById('pWhy').value = '';
+  document.getElementById('pCiv').value = '';
+  document.getElementById('pQuoteText').value = '';
+  document.getElementById('pQuoteSource').value = '';
+  document.getElementById('pAdultLesson').value = '';
+  document.getElementById('pTimelineJson').value = '[{"t":"1. Tahap Awal","d":"Penjelasan tahapan..."}]';
+  document.getElementById('prophetEditorBox').style.display = 'block';
+}
+
+function editProphet(idx) {
+  const p = cacheProphets[idx];
+  document.getElementById('prophetFormTitle').textContent = '✏️ Edit Materi: ' + p.name;
+  document.getElementById('pEditId').value = p.id;
+  document.getElementById('pSlug').value = p.slug;
+  document.getElementById('pName').value = p.name;
+  document.getElementById('pEmoji').value = p.emoji;
+  document.getElementById('pBadge').value = p.badge_text;
+  document.getElementById('pTag').value = p.tag;
+  document.getElementById('pSub').value = p.sub_title;
+  document.getElementById('pColor').value = p.theme_color;
+  document.getElementById('pSort').value = p.sort_order || 1;
+  document.getElementById('pShortDesc').value = p.short_desc;
+  document.getElementById('pStoryKids').value = p.story_kids;
+  document.getElementById('pStoryFull').value = p.story_full;
+  document.getElementById('pAudioScript').value = p.audio_script;
+  document.getElementById('pWhy').value = p.why_ulul_azmi;
+  document.getElementById('pCiv').value = p.civilization;
+  document.getElementById('pQuoteText').value = p.quote_text;
+  document.getElementById('pQuoteSource').value = p.quote_source;
+  document.getElementById('pAdultLesson').value = p.adult_lesson;
+  document.getElementById('pTimelineJson').value = JSON.stringify(p.timeline || [], null, 2);
+  document.getElementById('prophetEditorBox').style.display = 'block';
+  document.getElementById('prophetEditorBox').scrollIntoView({behavior:'smooth'});
+}
+
+function closeProphetForm() {
+  document.getElementById('prophetEditorBox').style.display = 'none';
+}
+
+async function saveProphet() {
+  let parsedTl = [];
+  try {
+    parsedTl = JSON.parse(document.getElementById('pTimelineJson').value || '[]');
+  } catch (e) {
+    return notify('Format JSON Timeline tidak valid! Periksa tanda kurung dan kutip.', true);
+  }
+
+  const id = document.getElementById('pEditId').value;
+  const payload = {
+    slug: document.getElementById('pSlug').value.trim().toLowerCase(),
+    name: document.getElementById('pName').value.trim(),
+    emoji: document.getElementById('pEmoji').value.trim() || '🌙',
+    badge_text: document.getElementById('pBadge').value.trim(),
+    tag: document.getElementById('pTag').value.trim(),
+    sub_title: document.getElementById('pSub').value.trim(),
+    theme_color: document.getElementById('pColor').value,
+    sort_order: Number(document.getElementById('pSort').value) || 1,
+    short_desc: document.getElementById('pShortDesc').value.trim(),
+    story_kids: document.getElementById('pStoryKids').value.trim(),
+    story_full: document.getElementById('pStoryFull').value.trim(),
+    audio_script: document.getElementById('pAudioScript').value.trim(),
+    why_ulul_azmi: document.getElementById('pWhy').value.trim(),
+    civilization: document.getElementById('pCiv').value.trim(),
+    quote_text: document.getElementById('pQuoteText').value.trim(),
+    quote_source: document.getElementById('pQuoteSource').value.trim(),
+    adult_lesson: document.getElementById('pAdultLesson').value.trim(),
+    timeline: parsedTl
+  };
+
+  if (!payload.slug || !payload.name) return notify('Slug dan Nama Rasul wajib diisi!', true);
+
+  let res;
+  if (id) res = await sb.from('prophets').update(payload).eq('id', id);
+  else res = await sb.from('prophets').insert(payload);
+
+  if (res.error) return notify('Gagal menyimpan materi: ' + res.error.message, true);
+  closeProphetForm();
+  notify('✅ Materi & naskah audio berhasil disimpan!');
+  loadAdminData();
+}
+
+async function deleteProphet(id) {
+  if (!confirm('Yakin ingin menghapus materi rasul ini?')) return;
+  const { error } = await sb.from('prophets').delete().eq('id', id);
+  if (error) return notify('Gagal menghapus: ' + error.message, true);
+  notify('🗑️ Materi rasul dihapus.');
+  loadAdminData();
+}
+
+// ==============================================================================
+// 4. GARIS WAKTU PERADABAN CRUD
+// ==============================================================================
+function renderAdminTimeline() {
+  const list = document.getElementById('adminTimelineList');
+  list.innerHTML = cacheTimeline.map((t, idx) => `
+    <div class="item-row">
+      <div>
+        <h4>[${t.era_label}] ${t.title}</h4>
+        <p>${t.description}</p>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-light" onclick="editTimelineRow(${idx})">✏️ Edit</button>
+        <button class="btn btn-red" onclick="deleteTimelineRow('${t.id}')">🗑️ Hapus</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function editTimelineRow(idx) {
+  const t = cacheTimeline[idx];
+  document.getElementById('tlEditId').value = t.id;
+  document.getElementById('tlEra').value = t.era_label;
+  document.getElementById('tlTitle').value = t.title;
+  document.getElementById('tlDesc').value = t.description;
+  document.getElementById('tlSort').value = t.sort_order || 1;
+}
+
+function resetTimelineForm() {
+  document.getElementById('tlEditId').value = '';
+  document.getElementById('tlEra').value = '';
+  document.getElementById('tlTitle').value = '';
+  document.getElementById('tlDesc').value = '';
+}
+
+async function saveTimelineRow() {
+  const id = document.getElementById('tlEditId').value;
+  const payload = {
+    era_label: document.getElementById('tlEra').value.trim(),
+    title: document.getElementById('tlTitle').value.trim(),
+    description: document.getElementById('tlDesc').value.trim(),
+    sort_order: Number(document.getElementById('tlSort').value) || 1
+  };
+  if (!payload.era_label || !payload.title) return notify('Era dan Judul wajib diisi!', true);
+
+  let res;
+  if (id) res = await sb.from('civilization_timeline').update(payload).eq('id', id);
+  else res = await sb.from('civilization_timeline').insert(payload);
+
+  if (res.error) return notify('Error: ' + res.error.message, true);
+  resetTimelineForm();
+  notify('✅ Garis waktu peradaban tersimpan!');
+  loadAdminData();
+}
+
+async function deleteTimelineRow(id) {
+  if (!confirm('Hapus baris garis waktu ini?')) return;
+  const { error } = await sb.from('civilization_timeline').delete().eq('id', id);
+  if (error) return notify('Gagal: ' + error.message, true);
+  notify('🗑️ Baris garis waktu dihapus.');
+  loadAdminData();
+}
+
+// ==============================================================================
+// 5. KUIS CRUD
+// ==============================================================================
+function renderAdminQuiz() {
+  const list = document.getElementById('adminQuizList');
+  list.innerHTML = cacheQuiz.map((q, idx) => `
+    <div class="item-row">
+      <div>
+        <h4>${idx + 1}. ${q.question} <small style="color:var(--green)">(+${q.points_reward} Poin)</small></h4>
+        <p>Jawaban Benar: <strong>${(q.options || [])[q.correct_index] || '-'}</strong></p>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-light" onclick="editQuizQuestion(${idx})">✏️ Edit</button>
+        <button class="btn btn-red" onclick="deleteQuizQuestion('${q.id}')">🗑️ Hapus</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function editQuizQuestion(idx) {
+  const q = cacheQuiz[idx];
+  document.getElementById('qEditId').value = q.id;
+  document.getElementById('qQuestion').value = q.question;
+  document.getElementById('qOpt0').value = q.options[0] || '';
+  document.getElementById('qOpt1').value = q.options[1] || '';
+  document.getElementById('qOpt2').value = q.options[2] || '';
+  document.getElementById('qOpt3').value = q.options[3] || '';
+  document.getElementById('qCorrect').value = q.correct_index;
+  document.getElementById('qPoints').value = q.points_reward || 30;
+  document.getElementById('qExplain').value = q.explanation || '';
+}
+
+function resetQuizForm() {
+  document.getElementById('qEditId').value = '';
+  document.getElementById('qQuestion').value = '';
+  document.getElementById('qOpt0').value = '';
+  document.getElementById('qOpt1').value = '';
+  document.getElementById('qOpt2').value = '';
+  document.getElementById('qOpt3').value = '';
+  document.getElementById('qExplain').value = '';
+}
+
+async function saveQuizQuestion() {
+  const id = document.getElementById('qEditId').value;
+  const payload = {
+    question: document.getElementById('qQuestion').value.trim(),
+    options: [
+      document.getElementById('qOpt0').value.trim(),
+      document.getElementById('qOpt1').value.trim(),
+      document.getElementById('qOpt2').value.trim(),
+      document.getElementById('qOpt3').value.trim()
+    ],
+    correct_index: Number(document.getElementById('qCorrect').value),
+    points_reward: Number(document.getElementById('qPoints').value) || 30,
+    explanation: document.getElementById('qExplain').value.trim()
+  };
+  if (!payload.question || !payload.options[0]) return notify('Pertanyaan dan opsi wajib diisi!', true);
+
+  let res;
+  if (id) res = await sb.from('quiz_questions').update(payload).eq('id', id);
+  else res = await sb.from('quiz_questions').insert(payload);
+
+  if (res.error) return notify('Error: ' + res.error.message, true);
+  resetQuizForm();
+  notify('✅ Soal kuis berhasil disimpan!');
+  loadAdminData();
+}
+
+async function deleteQuizQuestion(id) {
+  if (!confirm('Hapus soal kuis ini?')) return;
+  const { error } = await sb.from('quiz_questions').delete().eq('id', id);
+  if (error) return notify('Gagal: ' + error.message, true);
+  notify('🗑️ Soal kuis dihapus.');
+  loadAdminData();
+}
+
+// ==============================================================================
+// 6. KATALOG HADIAH RANDOM CRUD
+// ==============================================================================
+function renderAdminRewards() {
+  const list = document.getElementById('adminRewardsList');
+  list.innerHTML = cacheRewards.map((r, idx) => `
+    <div class="item-row">
+      <div>
+        <h4>${r.icon} ${r.name} <small>[${r.rarity}]</small></h4>
+        <p>${r.description} (Cashback Duplikat: +${r.bonus_points} Poin)</p>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-light" onclick="editRewardItem(${idx})">✏️ Edit</button>
+        <button class="btn btn-red" onclick="deleteRewardItem('${r.id}')">🗑️ Hapus</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function editRewardItem(idx) {
+  const r = cacheRewards[idx];
+  document.getElementById('rewEditId').value = r.id;
+  document.getElementById('rewIcon').value = r.icon;
+  document.getElementById('rewName').value = r.name;
+  document.getElementById('rewRarity').value = r.rarity;
+  document.getElementById('rewBonus').value = r.bonus_points || 15;
+  document.getElementById('rewDesc').value = r.description;
+}
+
+function resetRewardForm() {
+  document.getElementById('rewEditId').value = '';
+  document.getElementById('rewIcon').value = '';
+  document.getElementById('rewName').value = '';
+  document.getElementById('rewDesc').value = '';
+}
+
+async function saveRewardItem() {
+  const id = document.getElementById('rewEditId').value;
+  const payload = {
+    icon: document.getElementById('rewIcon').value.trim() || '🎁',
+    name: document.getElementById('rewName').value.trim(),
+    rarity: document.getElementById('rewRarity').value,
+    bonus_points: Number(document.getElementById('rewBonus').value) || 15,
+    description: document.getElementById('rewDesc').value.trim()
+  };
+  if (!payload.name) return notify('Nama hadiah wajib diisi!', true);
+
+  let res;
+  if (id) res = await sb.from('rewards_catalog').update(payload).eq('id', id);
+  else res = await sb.from('rewards_catalog').insert(payload);
+
+  if (res.error) return notify('Error: ' + res.error.message, true);
+  resetRewardForm();
+  notify('✅ Katalog hadiah random diperbarui!');
+  loadAdminData();
+}
+
+async function deleteRewardItem(id) {
+  if (!confirm('Hapus hadiah ini?')) return;
+  const { error } = await sb.from('rewards_catalog').delete().eq('id', id);
+  if (error) return notify('Gagal: ' + error.message, true);
+  notify('🗑️ Hadiah dihapus.');
+  loadAdminData();
+}
+
+window.addEventListener('DOMContentLoaded', checkAuth);
+</script>
+</body>
+</html>
