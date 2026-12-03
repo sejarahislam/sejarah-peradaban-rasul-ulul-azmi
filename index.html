@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petualangan 5 Rasul Ulul Azmi</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--orange:#FF8A3D;--yellow:#FFD93D;--blue:#4D96FF;--green:#6BCB77;--purple:#9B5DE5;--pink:#F15BB5;--bg:#FFF9F0;--dark:#2B2D42}
+  body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--dark);overflow-x:hidden}
+  h1,h2,h3,.font-fun{font-family:'Fredoka',sans-serif}
+  
+  /* HERO */
+  header{background:linear-gradient(180deg,#FFD93D 0%, #FF8A3D 100%);padding:28px 20px 60px;text-align:center;border-radius:0 0 40px 40px;position:relative}
+  header h1{font-size:2.6rem;line-height:1.05;text-shadow:2px 2px 0 #fff}
+  header p{max-width:650px;margin:14px auto 0;font-weight:700;background:#fff;padding:12px 16px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+  .cloud{position:absolute;font-size:32px;animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .btn-main{display:inline-block;margin-top:18px;background:var(--dark);color:#fff;padding:14px 28px;border-radius:999px;font-weight:900;text-decoration:none;box-shadow:0 5px 0 #000;font-size:1.1rem}
+  .btn-main:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
+
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 80px}
+  
+  /* PILIH NABI */
+  .section-title{text-align:center;font-size:2rem;margin:30px 0 6px}
+  .subtitle{text-align:center;opacity:.7;font-weight:700;margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+  .card{background:#fff;border:3px solid var(--dark);border-radius:24px;padding:18px;text-align:center;cursor:pointer;transition:.2s;box-shadow:6px 6px 0 var(--dark);position:relative}
+  .card:hover{transform:translateY(-5px) rotate(-1deg)}
+  .card.active{outline:4px solid var(--yellow);transform:scale(1.03)}
+  .card .emoji{font-size:58px;line-height:1}
+  .card h3{font-size:1.35rem;margin:8px 0 4px}
+  .card span{font-size:12px;font-weight:900;letter-spacing:.5px;padding:4px 10px;border-radius:999px;color:#fff}
+  .card p{font-size:13px;margin-top:8px;line-height:1.4;opacity:.8}
+  .badge-nuh{background:#4D96FF}.badge-ibrahim{background:#FF8A3D}.badge-musa{background:#6BCB77}.badge-isa{background:#9B5DE5}.badge-muhammad{background:#00A896}
+
+  /* DETAIL */
+  #detail{display:none;margin-top:28px;background:#fff;border:3px solid var(--dark);border-radius:28px;overflow:hidden;box-shadow:8px 8px 0 var(--dark)}
+  #detailHeader{padding:24px;color:#fff;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  #detailHeader .big{font-size:70px}
+  #detailBody{padding:22px}
+  .timeline{display:flex;gap:10px;overflow-x:auto;padding:10px 0 16px;scrollbar-width:none}
+  .tl{flex:0 0 200px;background:var(--bg);border:2px solid #eee;border-radius:18px;padding:14px}
+  .tl b{display:block;font-size:13px;color:var(--orange);margin-bottom:4px}
+  .tl p{font-size:13.5px;line-height:1.5}
+  .factbox{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  @media(max-width:600px){.factbox{grid-template-columns:1fr}}
+  .fact{background:#FFF3CD;border-radius:16px;padding:14px;border:2px dashed #FFD93D}
+  .fact h4{font-size:14px;margin-bottom:4px}
+  .fact p{font-size:14px;line-height:1.5}
+  .quote{background:var(--dark);color:#FFD93D;padding:16px;border-radius:16px;font-weight:700;line-height:1.5;margin-top:12px}
+  .quote small{display:block;color:#fff;opacity:.7;margin-top:6px}
+
+  /* QUIZ */
+  .quiz-box{background:linear-gradient(135deg,#9B5DE5,#F15BB5);border:3px solid var(--dark);border-radius:28px;padding:22px;color:#fff;box-shadow:8px 8px 0 var(--dark);margin-top:30px}
+  .quiz-box h2{font-size:1.8rem}
+  .option{background:#fff;color:var(--dark);border:none;width:100%;text-align:left;padding:14px 16px;border-radius:14px;margin-top:10px;font-weight:800;cursor:pointer;font-family:'Nunito';font-size:15px}
+  .option:hover{background:var(--yellow)}
+  .option.correct{background:#6BCB77;color:#fff}
+  .option.wrong{background:#FF6B6B;color:#fff}
+  #score{font-weight:900;background:#fff;color:var(--dark);display:inline-block;padding:6px 14px;border-radius:999px;margin-top:12px}
+  .progress{height:12px;background:rgba(255,255,255,.4);border-radius:999px;overflow:hidden;margin:12px 0}
+  #progressBar{height:100%;background:var(--yellow);width:0%;transition:.4s}
+
+  /* TIMELINE BESAR */
+  .big-timeline{margin-top:36px;background:#fff;border:3px solid var(--dark);border-radius:28px;padding:22px;box-shadow:8px 8px 0 var(--dark)}
+  .row{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:2px dashed #eee}
+  .row:last-child{border:none}
+  .year{flex:0 0 110px;background:var(--dark);color:#fff;text-align:center;padding:10px;border-radius:14px;font-weight:900;font-size:13px}
+  .row p{font-size:14.5px;line-height:1.6}
+  .row b{font-size:16px}
+
+  footer{text-align:center;padding:30px;opacity:.6;font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="cloud" style="left:20px;top:20px">☁️</span>
+  <span class="cloud" style="right:30px;top:60px">⭐</span>
+  <span class="cloud" style="left:80px;bottom:20px">🌙</span>
+  <div style="font-size:16px;font-weight:900;letter-spacing:2px">✦ SEJARAH ISLAM INTERAKTIF ✦</div>
+  <h1>Petualangan<br>5 Rasul Ulul Azmi</h1>
+  <p>Kenapa mereka disebut paling sabar & paling kuat? Yuk klik satu-satu, ikuti kisahnya dari banjir besar sampai cahaya terakhir di Madinah.</p>
+  <a href="#pilih" class="btn-main">🚀 Mulai Petualangan!</a>
+</header>
+
+<div class="wrap" id="pilih">
+  <h2 class="section-title">👋 Pilih Pahlawanmu!</h2>
+  <p class="subtitle">Ulul Azmi = 5 Rasul yang punya ketabahan luar biasa & membawa syariat baru</p>
+
+  <div class="grid">
+    <div class="card" onclick="showProphet('nuh',this)">
+      <div class="emoji">🚢</div><h3>Nabi Nuh AS</h3>
+      <span class="badge-nuh">SANG PEMBANGUN KAPAL</span>
+      <p>950 tahun berdakwah, banjir besar, dan kapal raksasa.</p>
+    </div>
+    <div class="card" onclick="showProphet('ibrahim',this)">
+      <div class="emoji">🔥</div><h3>Nabi Ibrahim AS</h3>
+      <span class="badge-ibrahim">BAPAK PARA NABI</span>
+      <p>Dibakar tapi tidak gosong, membangun Ka'bah.</p>
+    </div>
+    <div class="card" onclick="showProphet('musa',this)">
+      <div class="emoji">🌊</div><h3>Nabi Musa AS</h3>
+      <span class="badge-musa">PEMBELAH LAUT</span>
+      <p>Melawan Firaun & membelah Laut Merah.</p>
+    </div>
+    <div class="card" onclick="showProphet('isa',this)">
+      <div class="emoji">🕊️</div><h3>Nabi Isa AS</h3>
+      <span class="badge-isa">SANG PENYEMBUH</span>
+      <p>Lahir tanpa ayah, menyembuhkan dengan izin Allah.</p>
+    </div>
+    <div class="card" onclick="showProphet('muhammad',this)">
+      <div class="emoji">🌙</div><h3>Nabi Muhammad SAW</h3>
+      <span class="badge-muhammad">PENUTUP PARA NABI</span>
+      <p>Rahmatan lil 'alamin, dari Mekkah untuk dunia.</p>
+    </div>
+  </div>
+
+  <!-- DETAIL -->
+  <div id="detail">
+    <div id="detailHeader">
+      <div class="big" id="dEmoji">🚢</div>
+      <div>
+        <div id="dTag" style="font-weight:900;opacity:.9;font-size:13px;letter-spacing:1px">ULUL AZMI 1</div>
+        <h2 id="dName" style="font-size:2.1rem;line-height:1">Nabi Nuh AS</h2>
+        <p id="dSub" style="font-weight:700;opacity:.9">950 Tahun Berdakwah</p>
+      </div>
+    </div>
+    <div id="detailBody">
+      <h3 style="margin-bottom:8px">📜 Timeline Kisah</h3>
+      <div class="timeline" id="dTimeline"></div>
+      <div class="factbox">
+        <div class="fact"><h4>💡 Kenapa Disebut Ulul Azmi?</h4><p id="dWhy"></p></div>
+        <div class="fact" style="background:#E8F5E9;border-color:#6BCB77"><h4>🌍 Peradaban yang Dibangun</h4><p id="dCiv"></p></div>
+      </div>
+      <div class="quote" id="dQuote"></div>
+      <div style="margin-top:16px">
+        <h4>🧠 Buat Orang Dewasa: Apa Pelajarannya?</h4>
+        <p id="dAdult" style="margin-top:6px;line-height:1.6;font-size:14.5px"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <h2>🎮 Kuis Cepet! Kamu Tim Siapa?</h2>
+      <span id="score">Skor: 0 / 5</span>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <p id="qText" style="font-weight:900;font-size:18px;line-height:1.4">Siapa nabi yang membelah Laut Merah untuk menyelamatkan Bani Israil?</p>
+    <div id="options"></div>
+    <button onclick="nextQ()" id="nextBtn" style="display:none;margin-top:14px;background:#2B2D42;color:#fff;border:none;padding:12px 22px;border-radius:999px;font-weight:900;cursor:pointer">Lanjut ➜</button>
+    <p id="quizResult" style="margin-top:12px;font-weight:900"></p>
+  </div>
+
+  <!-- TIMELINE BESAR -->
+  <div class="big-timeline">
+    <h2>🕰️ Garis Waktu Peradaban (Versi Gampang)</h2>
+    <p style="opacity:.7;font-weight:700;font-size:13px;margin:6px 0 10px">Kalau diurutin dari yang paling tua sampai paling baru:</p>
+    <div class="row"><div class="year">Nabi NUH</div><div><b>Banjir Besar & Restart Peradaban</b><p>Manusia mulai lagi dari nol. Nuh mengajarkan tauhid, pertanian, dan pembuatan kapal. Cikal bakal peradaban setelah banjir.</p></div></div>
+    <div class="row"><div class="year">Nabi IBRAHIM</div><div><b>Dari Mesopotamia ke Mekkah</b><p>Menghancurkan berhala, membangun Ka'bah bersama Ismail. Lahir konsep: satu Tuhan, satu keluarga besar manusia, dan kota suci sebagai pusat peradaban.</p></div></div>
+    <div class="row"><div class="year">Nabi MUSA</div><div><b>Dari Mesir ke Tanah Suci</b><p>Melawan perbudakan Firaun, menerima Taurat di Bukit Tursina. Lahir hukum tertulis & bangsa yang merdeka.</p></div></div>
+    <div class="row"><div class="year">Nabi ISA</div><div><b>Di Palestina - Kekaisaran Romawi</b><p>Mengajarkan kasih sayang, menyembuhkan orang sakit, melawan kesombongan pemuka agama. Lahir etika cinta & pengampunan.</p></div></div>
+    <div class="row"><div class="year">Nabi MUHAMMAD</div><div><b>Mekkah - Madinah - Dunia</b><p>Menyatukan suku-suku yang perang terus jadi satu umat. Membangun Piagam Madinah (konstitusi pertama), pasar, masjid, dan peradaban ilmu.</p></div></div>
+  </div>
+
+  <div style="text-align:center;margin-top:30px;background:#fff;border:3px solid #2B2D42;border-radius:24px;padding:22px;box-shadow:6px 6px 0 #2B2D42">
+    <h3>✨ Pesan Buat Semua Umur</h3>
+    <p style="margin-top:8px;line-height:1.6;font-weight:700">Anak kecil belajarnya: <span style="color:#FF8A3D">Berani & Sabar.</span><br>Orang dewasa belajarnya: <span style="color:#4D96FF">Membangun peradaban itu butuh puluhan tahun, bukan viral semalam.</span></p>
+  </div>
+</div>
+
+<footer>Dibuat untuk belajar bareng • Sejarah Ulul Azmi • Untuk anak-anak & orang dewasa yang masih penasaran</footer>
+
+<script>
+const data = {
+  nuh: {emoji:"🚢", tag:"ULUL AZMI 1 • SEKITAR 1000 TAHUN SM", name:"Nabi Nuh AS", sub:"950 Tahun Berdakwah Tanpa Menyerah", color:"#4D96FF",
+    timeline:[
+      {t:"AWAL DAKWAH", d:"Kaumnya menyembah berhala. Nuh dakwah siang-malam, diam-diam & terang-terangan."},
+      {t:"DIEJEK 950 TAHUN", d:"Hanya sedikit yang beriman. Nuh tetap sabar, tidak marah, tidak balas dendam."},
+      {t:"MEMBANGUN KAPAL", d:"Allah perintahkan buat kapal raksasa di daratan. Ditertawakan, tapi tetap dibangun."},
+      {t:"BANJIR BESAR", d:"Air dari langit & bumi. Hanya yang beriman yang selamat di kapal."},
+      {t:"PERADABAN BARU", d:"Manusia mulai lagi. Nuh jadi bapak kedua umat manusia."}
+    ],
+    why:"Sabar 950 tahun diejek tapi tidak berhenti. Itu ketabahan level dewa.",
+    civ:"Teknologi kapal, pertanian pasca-banjir, dan restart peradaban manusia dari nol.",
+    quote:"“Ya Tuhanku, janganlah Engkau biarkan seorang pun di antara orang-orang kafir itu tinggal di atas bumi.”<small>— Doa Nabi Nuh, QS. Nuh: 26 (versi anak: saat sudah tidak ada harapan lagi)</small>",
+    adult:"Nuh mengajarkan: perubahan peradaban itu lambat. Kadang kita menanam, tapi yang panen adalah 10 generasi setelah kita. Kepemimpinan sejati adalah tetap konsisten walau tidak ada yang tepuk tangan."},
+  ibrahim: {emoji:"🔥", tag:"ULUL AZMI 2 • SEKITAR 2000 TAHUN SM", name:"Nabi Ibrahim AS", sub:"Bapak Para Nabi & Pembangun Ka'bah", color:"#FF8A3D",
+    timeline:[
+      {t:"MEMECAHKAN BERHALA", d:"Ibrahim kecil sudah berpikir kritis: kenapa menyembah patung yang tidak bisa ngomong?"},
+      {t:"DIBAKAR HIDUP-HIDUP", d:"Raja Namrud membakarnya. Api jadi dingin atas izin Allah. Ibrahim selamat."},
+      {t:"HIJRAH PANJANG", d:"Dari Irak ke Palestina, Mesir, hingga Mekkah. Membangun jaringan peradaban."},
+      {t:"MEMBANGUN KA'BAH", d:"Bersama anaknya Ismail, membangun rumah Allah pertama di Mekkah."},
+      {t:"UJIAN KURBAN", d:"Diperintah menyembelih Ismail, tapi diganti domba. Lahir Idul Adha."}
+    ],
+    why:"Berani melawan sistem yang salah sendirian, dan taat total walau perintahnya berat.",
+    civ:"Kota Mekkah sebagai pusat perdagangan & spiritual, konsep keluarga monoteis, dan tradisi kurban.",
+    quote:"“Sesungguhnya aku menghadapkan diriku kepada Tuhan yang menciptakan langit dan bumi.”<small>— QS. Al-An'am: 79</small>",
+    adult:"Ibrahim adalah revolusioner intelektual pertama: dia pakai logika untuk membongkar mitos. Peradaban maju saat manusia berani bertanya, bukan sekadar ikut-ikutan."},
+  musa: {emoji:"🌊", tag:"ULUL AZMI 3 • SEKITAR 1300 TAHUN SM", name:"Nabi Musa AS", sub:"Pembelah Laut & Pembebas Budak", color:"#6BCB77",
+    timeline:[
+      {t:"BAYI DI SUNGAI NIL", d:"Diselamatkan dari pembunuhan bayi oleh Firaun, dibesarkan di istana musuh."},
+      {t:"KABUR KE MADYAN", d:"Belajar jadi penggembala, belajar sabar dan hidup sederhana selama 10 tahun."},
+      {t:"MENERIMA WAHYU", d:"Di Bukit Tursina, menerima perintah: hadapi Firaun, bebaskan Bani Israil."},
+      {t:"10 MUKJIZAT", d:"Tongkat jadi ular, tangan bercahaya, dan berbagai tanda kebesaran Allah."},
+      {t:"MEMBELAH LAUT MERAH", d:"Laut terbelah, Bani Israil selamat, Firaun tenggelam. Lahir bangsa merdeka."}
+    ],
+    why:"Berani melawan penguasa paling zalim di zamannya, dengan hanya tongkat & iman.",
+    civ:"Hukum tertulis (Taurat), pembebasan dari perbudakan, dan lahirnya identitas bangsa yang merdeka.",
+    quote:"“Sekali-kali tidak akan tersusul; sesungguhnya Tuhanku bersamaku, kelak Dia akan memberi petunjuk kepadaku.”<small>— QS. Asy-Syu'ara: 62, saat di depan Laut Merah</small>",
+    adult:"Musa mengajarkan manajemen krisis: saat mentok di depan laut & di belakang ada tentara, pemimpin tidak boleh panik. Dia membangun bangsa dari mental budak menjadi mental merdeka, itu butuh 40 tahun di padang pasir."},
+  isa: {emoji:"🕊️", tag:"ULUL AZMI 4 • SEKITAR TAHUN 0", name:"Nabi Isa AS", sub:"Sang Penyembuh & Pembawa Kasih", color:"#9B5DE5",
+    timeline:[
+      {t:"LAHIR AJAIB", d:"Lahir dari Maryam tanpa ayah. Bayi Isa langsung bisa berbicara membela ibunya."},
+      {t:"MENYEMBUHKAN", d:"Menyembuhkan orang buta, sakit kusta, bahkan menghidupkan orang mati atas izin Allah."},
+      {t:"INJIL & KASIH", d:"Mengajarkan cinta, memaafkan, dan peduli pada orang miskin & tertindas."},
+      {t:"DITOLAK PEMUKA AGAMA", d:"Banyak pemuka agama saat itu tidak suka karena Isa membongkar kemunafikan."},
+      {t:"DIANGKAT KE LANGIT", d:"Allah mengangkat Isa, bukan disalib. Kelak akan turun lagi di akhir zaman."}
+    ],
+    why:"Tetap lembut & penuh kasih di tengah masyarakat yang keras dan penuh kebencian.",
+    civ:"Etika kasih sayang, rumah sakit & perawatan orang sakit sebagai ibadah, dan kepedulian sosial.",
+    quote:"“Dan Dia menjadikan aku seorang yang diberkati di mana saja aku berada.”<small>— QS. Maryam: 31</small>",
+    adult:"Isa adalah koreksi atas peradaban yang terlalu legalistik. Dia mengingatkan: hukum tanpa cinta akan jadi kejam. Peradaban butuh empati, bukan sekadar aturan."},
+  muhammad: {emoji:"🌙", tag:"ULUL AZMI 5 • 571 - 632 M", name:"Nabi Muhammad SAW", sub:"Rahmatan Lil 'Alamin", color:"#00A896",
+    timeline:[
+      {t:"LAHIR DI MEKKAH 571 M", d:"Lahir di Tahun Gajah. Dikenal jujur sejak muda, gelar Al-Amin."},
+      {t:"WAHYU PERTAMA", d:"Di Gua Hira, menerima Iqra'. Peradaban ilmu dimulai dari perintah 'Bacalah!'."},
+      {t:"13 TAHUN DITINDAS", d:"Diboikot, dilempar batu, sahabat disiksa. Tetap tidak balas dendam."},
+      {t:"HIJRAH KE MADINAH", d:"Membangun masjid, pasar, dan Piagam Madinah: konstitusi pertama yang melindungi semua agama."},
+      {t:"FATU MEKKAH", d:"Kembali ke Mekkah tanpa balas dendam. Semua musuh dimaafkan. Lahir peradaban dunia."}
+    ],
+    why:"Paling lengkap ujiannya: yatim, miskin, ditindas, perang, difitnah, tapi tetap penyayang & adil.",
+    civ:"Konstitusi Madinah, pendidikan, ekonomi pasar yang adil, hak perempuan, dan peradaban ilmu yang melahirkan universitas pertama di dunia.",
+    quote:"“Dan tidaklah Kami mengutus kamu, melainkan untuk menjadi rahmat bagi semesta alam.”<small>— QS. Al-Anbiya: 107</small>",
+    adult:"Muhammad SAW adalah negarawan + pendidik + jenderal + ayah dalam satu orang. Dia mengubah suku yang saling bunuh jadi peradaban yang dalam 100 tahun menguasai ilmu, kedokteran, dan astronomi. Kuncinya: pendidikan + keadilan + kasih sayang."}
+};
+
+function showProphet(key, el){
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const d = data[key];
+  const detail = document.getElementById('detail');
+  detail.style.display='block';
+  document.getElementById('detailHeader').style.background=d.color;
+  document.getElementById('dEmoji').textContent=d.emoji;
+  document.getElementById('dTag').textContent=d.tag;
+  document.getElementById('dName').textContent=d.name;
+  document.getElementById('dSub').textContent=d.sub;
+  document.getElementById('dTimeline').innerHTML = d.timeline.map(t=>`<div class="tl"><b>${t.t}</b><p>${t.d}</p></div>`).join('');
+  document.getElementById('dWhy').textContent=d.why;
+  document.getElementById('dCiv').textContent=d.civ;
+  document.getElementById('dQuote').innerHTML=d.quote;
+  document.getElementById('dAdult').textContent=d.adult;
+  detail.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+// QUIZ
+const questions=[
+  {q:"Siapa nabi yang membelah Laut Merah?", a:["Nabi Musa AS","Nabi Isa AS","Nabi Nuh AS","Nabi Ibrahim AS"], correct:0},
+  {q:"Nabi yang membangun Ka'bah bersama Ismail?", a:["Nabi Musa AS","Nabi Ibrahim AS","Nabi Muhammad SAW","Nabi Nuh AS"], correct:1},
+  {q:"Siapa yang berdakwah selama 950 tahun?", a:["Nabi Isa AS","Nabi Ibrahim AS","Nabi Nuh AS","Nabi Musa AS"], correct:2},
+  {q:"Nabi yang membuat Piagam Madinah?", a:["Nabi Isa AS","Nabi Musa AS","Nabi Ibrahim AS","Nabi Muhammad SAW"], correct:3},
+  {q:"Apa arti Ulul Azmi?", a:["Nabi yang kaya","Nabi yang punya ketabahan luar biasa","Nabi yang punya kapal","Nabi yang paling tua"], correct:1},
+];
+let qi=0, score=0;
+function renderQ(){
+  const q=questions[qi];
+  document.getElementById('qText').textContent=(qi+1)+". "+q.q;
+  document.getElementById('options').innerHTML=q.a.map((opt,i)=>`<button class="option" onclick="checkAns(this,${i})">${opt}</button>`).join('');
+  document.getElementById('nextBtn').style.display='none';
+  document.getElementById('quizResult').textContent='';
+  document.getElementById('progressBar').style.width=(qi/questions.length*100)+'%';
+}
+function checkAns(btn,i){
+  const q=questions[qi];
+  document.querySelectorAll('.option').forEach(b=>b.disabled=true);
+  if(i===q.correct){btn.classList.add('correct');score++;document.getElementById('quizResult').textContent="🎉 BENAR! Kamu keren!";}
+  else{btn.classList.add('wrong');document.querySelectorAll('.option')[q.correct].classList.add('correct');document.getElementById('quizResult').textCont
